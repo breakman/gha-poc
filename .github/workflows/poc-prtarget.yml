@@ -1,0 +1,14 @@
+# .github/workflows/poc-prtarget.yml
+# OPTIONAL end-to-end: proves pr.head.ref -> inline run injection directly (fewer hops than real).
+# Mirrors the "attacker branch name reaches a run: step" property. Safe on YOUR throwaway repo only.
+name: poc-prtarget
+on:
+  pull_request_target:
+    types: [opened, reopened]
+permissions: {}
+jobs:
+  poc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: interpolate PR head ref into shell (the anti-pattern)
+        run: echo "handling branch ${{ github.event.pull_request.head.ref }}"
